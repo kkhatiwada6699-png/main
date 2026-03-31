@@ -1,0 +1,244 @@
+<!-- 
+Developed By DevNinja ("Monu Giri")
+Ludo Board Game v3.0 — Auth Page
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ludo Board Game — Sign In</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root { --red:#e63946; --green:#2dc653; --yellow:#f4a716; --blue:#3a86ff; --dark:#1a1a2e; --text:#1a1a2e; --muted:#7a7a99; --radius:20px; }
+        body { min-height:100vh; background:var(--dark); display:flex; align-items:flex-start; justify-content:center; font-family:'Nunito',sans-serif; overflow-y:auto; overflow-x:hidden; position:relative; padding:20px 0; }
+        .bg-blobs { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+        .blob { position:absolute; border-radius:50%; opacity:0.18; filter:blur(60px); animation:blobFloat linear infinite; }
+        .blob1 { width:380px;height:380px;background:var(--red);   top:-80px;left:-80px; animation-duration:14s; }
+        .blob2 { width:320px;height:320px;background:var(--green); bottom:-60px;right:-60px; animation-duration:18s;animation-delay:-6s; }
+        .blob3 { width:280px;height:280px;background:var(--yellow);bottom:20%;left:5%; animation-duration:12s;animation-delay:-3s; }
+        .blob4 { width:260px;height:260px;background:var(--blue);  top:10%;right:8%; animation-duration:16s;animation-delay:-9s; }
+        @keyframes blobFloat { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(30px,-20px) scale(1.07)} 66%{transform:translate(-20px,30px) scale(0.95)} }
+        .dice-bg { position:fixed;inset:0;z-index:0;pointer-events:none; }
+        .dice-item { position:absolute;opacity:0.08;animation:diceFloat linear infinite; }
+        @keyframes diceFloat { 0%{transform:translateY(110vh) rotate(0deg)} 100%{transform:translateY(-10vh) rotate(360deg)} }
+        .auth-wrapper { position:relative;z-index:10;width:100%;max-width:440px;padding:16px;margin:auto; }
+        .logo-area { text-align:center;margin-bottom:28px;animation:fadeDown 0.7s ease both; }
+        .logo-dice { font-size:3.2rem;display:inline-block;animation:spinBounce 1.2s ease both 0.2s; }
+        @keyframes spinBounce { 0%{transform:scale(0) rotate(-180deg);opacity:0} 80%{transform:scale(1.2) rotate(10deg)} 100%{transform:scale(1) rotate(0deg);opacity:1} }
+        .logo-title { font-family:'Fredoka One',cursive;font-size:2.4rem;letter-spacing:1px;background:linear-gradient(135deg,var(--red),var(--yellow),var(--green),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.1;margin-top:4px; }
+        .logo-sub { color:rgba(255,255,255,0.5);font-size:0.85rem;font-weight:600;letter-spacing:3px;text-transform:uppercase;margin-top:4px; }
+        @keyframes fadeDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+        .card { background:#fff;border-radius:var(--radius);overflow:visible;box-shadow:0 30px 80px rgba(0,0,0,0.4);animation:fadeUp 0.7s ease both 0.1s; }
+        @keyframes fadeUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+        .card-stripe { height:7px;background:linear-gradient(90deg,var(--red) 25%,var(--green) 25% 50%,var(--yellow) 50% 75%,var(--blue) 75%);border-radius:var(--radius) var(--radius) 0 0; }
+        .tabs { display:grid;grid-template-columns:1fr 1fr;border-bottom:2px solid #f0f0f7; }
+        .tab-btn { padding:16px;border:none;background:transparent;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:800;color:var(--muted);cursor:pointer;transition:color 0.25s;position:relative; }
+        .tab-btn::after { content:'';position:absolute;bottom:-2px;left:0;right:0;height:3px;border-radius:2px 2px 0 0;background:var(--red);transform:scaleX(0);transition:transform 0.3s cubic-bezier(.4,0,.2,1); }
+        .tab-btn.active { color:var(--dark); }
+        .tab-btn.active::after { transform:scaleX(1); }
+        .forms-area { padding:28px 32px 32px; }
+        .form-panel { display:none; }
+        .form-panel.active { display:block;animation:formIn 0.35s ease; }
+        @keyframes formIn { from{opacity:0;transform:translateX(12px)} to{opacity:1;transform:translateX(0)} }
+        .form-title { font-family:'Fredoka One',cursive;font-size:1.6rem;color:var(--text);margin-bottom:6px; }
+        .form-desc { color:var(--muted);font-size:0.875rem;font-weight:600;margin-bottom:24px; }
+        .field { margin-bottom:18px; }
+        .field label { display:block;font-size:0.8rem;font-weight:800;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);margin-bottom:7px; }
+        .input-wrap { position:relative; }
+        .input-icon { position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:1.1rem;pointer-events:none; }
+        .field input { width:100%;padding:13px 14px 13px 42px;border:2px solid #e8e8f0;border-radius:12px;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:700;color:var(--text);background:#fafafa;transition:border-color 0.25s,box-shadow 0.25s,background 0.25s;outline:none; }
+        .field input:focus { border-color:var(--blue);background:#fff;box-shadow:0 0 0 4px rgba(58,134,255,0.12); }
+        .field input::placeholder { color:#c0c0d8;font-weight:600; }
+        .eye-btn { position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1.1rem;padding:4px; }
+        .strength-wrap { margin-top:8px; }
+        .strength-track { height:5px;background:#e8e8f0;border-radius:99px;overflow:hidden; }
+        .strength-bar { height:100%;width:0%;border-radius:99px;transition:width 0.4s,background 0.4s; }
+        .strength-label { font-size:0.78rem;font-weight:800;margin-top:4px; }
+        .color-pick-label { display:block;font-size:0.8rem;font-weight:800;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);margin-bottom:10px; }
+        .color-pick-row { display:flex;gap:12px;margin-bottom:18px; }
+        .color-pick-row input[type="radio"] { display:none; }
+        .color-pick-row label { width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;border:3px solid transparent;transition:transform 0.2s,border-color 0.2s,box-shadow 0.2s; }
+        .color-pick-row input[type="radio"]:checked + label { border-color:var(--dark);transform:scale(1.2);box-shadow:0 4px 14px rgba(0,0,0,0.25); }
+        .color-pick-row label:hover { transform:scale(1.1); }
+        .check-row { display:flex;align-items:center;gap:10px;margin-bottom:22px; }
+        .check-box { width:22px;height:22px;border:2px solid #e0e0ee;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color 0.2s,background 0.2s;flex-shrink:0;font-size:0.9rem; }
+        .check-row label { font-size:0.85rem;font-weight:600;color:var(--muted);cursor:pointer; }
+        .check-row a { color:var(--blue);text-decoration:none;font-weight:700; }
+        .btn-submit { width:100%;padding:15px;border:none;border-radius:13px;font-family:'Fredoka One',cursive;font-size:1.15rem;letter-spacing:0.5px;cursor:pointer;transition:transform 0.15s,filter 0.2s;position:relative;overflow:hidden; }
+        .btn-submit:hover { transform:translateY(-2px);filter:brightness(1.06); }
+        .btn-submit:active { transform:translateY(0); }
+        .btn-submit.loading { pointer-events:none;opacity:0.75; }
+        .btn-submit.loading .btn-text { opacity:0; }
+        .btn-submit .spinner { display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:22px;height:22px;border:3px solid rgba(255,255,255,0.4);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite; }
+        .btn-submit.loading .spinner { display:block; }
+        @keyframes spin { to{transform:translate(-50%,-50%) rotate(360deg)} }
+        .btn-login  { background:linear-gradient(135deg,#3a86ff,#2667cc);color:#fff;box-shadow:0 8px 24px rgba(58,134,255,0.35); }
+        .btn-signup { background:linear-gradient(135deg,var(--green),#1fa843);color:#fff;box-shadow:0 8px 24px rgba(45,198,83,0.35); }
+        .msg { padding:11px 15px;border-radius:10px;font-size:0.85rem;font-weight:700;margin-bottom:16px;display:none; }
+        .msg.error   { background:#fff0f0;color:#c0392b;border:1.5px solid #f5c6c6;display:block; }
+        .msg.success { background:#f0fff5;color:#1a7a3c;border:1.5px solid #b4e8c6;display:block; }
+        .divider { display:flex;align-items:center;gap:12px;margin:20px 0;color:#c0c0d8;font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:1px; }
+        .divider::before,.divider::after { content:'';flex:1;height:1px;background:#e8e8f5; }
+        .social-row { display:grid;grid-template-columns:1fr 1fr;gap:10px; }
+        .btn-social { padding:11px;border:2px solid #e8e8f0;border-radius:12px;background:#fafafa;font-family:'Nunito',sans-serif;font-size:0.85rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:border-color 0.2s,background 0.2s,transform 0.15s;color:var(--text); }
+        .btn-social:hover { border-color:#bbb;background:#f0f0f7;transform:translateY(-1px); }
+        @media(max-width:480px) { .forms-area{padding:24px 20px 28px} .logo-title{font-size:2rem} }
+    </style>
+</head>
+<body>
+
+<div class="bg-blobs">
+    <div class="blob blob1"></div><div class="blob blob2"></div>
+    <div class="blob blob3"></div><div class="blob blob4"></div>
+</div>
+<div class="dice-bg" id="diceBg"></div>
+
+<div class="auth-wrapper">
+    <div class="logo-area">
+        <div class="logo-dice">🎲</div>
+        <div class="logo-title">LUDO BOARD</div>
+        <div class="logo-sub">Classic Board Game</div>
+    </div>
+
+    <div class="card">
+        <div class="card-stripe"></div>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('login')">🔑 Login</button>
+            <button class="tab-btn" onclick="switchTab('signup')">🎮 Sign Up</button>
+        </div>
+
+        <div class="forms-area">
+
+            <!-- LOGIN -->
+            <div class="form-panel active" id="loginPanel">
+                <div class="form-title">Welcome Back!</div>
+                <div class="form-desc">Login to continue your game 🎲</div>
+                <div id="loginMsg" class="msg"></div>
+
+                <div class="field">
+                    <label>Username or Email</label>
+                    <div class="input-wrap">
+                        <span class="input-icon">👤</span>
+                        <input type="text" id="loginUser" placeholder="Enter username or email">
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Password</label>
+                    <div class="input-wrap">
+                        <span class="input-icon">🔒</span>
+                        <input type="password" id="loginPass" placeholder="Enter your password">
+                        <button class="eye-btn" onclick="togglePass('loginPass', this)">👁</button>
+                    </div>
+                </div>
+
+                <div class="check-row" style="margin-bottom:18px">
+                    <div class="check-box" id="rememberBox" onclick="toggleRemember()"></div>
+                    <label onclick="toggleRemember()">Remember me</label>
+                    <div style="flex:1"></div>
+                    <a href="#" style="font-size:0.82rem;font-weight:700;color:var(--blue);text-decoration:none;">Forgot Password?</a>
+                </div>
+
+                <button class="btn-submit btn-login" onclick="handleLogin(this)">
+                    <span class="btn-text">Login & Play 🚀</span>
+                    <div class="spinner"></div>
+                </button>
+
+                <div class="divider">or continue with</div>
+                <div class="social-row">
+                    <button class="btn-social">🌐 Google</button>
+                    <button class="btn-social">🐙 GitHub</button>
+                </div>
+            </div>
+
+            <!-- SIGNUP -->
+            <div class="form-panel" id="signupPanel">
+                <div class="form-title">Create Account</div>
+                <div class="form-desc">Join the game and roll the dice! 🎉</div>
+                <div id="signupMsg" class="msg"></div>
+
+                <div class="field">
+                    <label>Full Name</label>
+                    <div class="input-wrap">
+                        <span class="input-icon">✏️</span>
+                        <input type="text" id="signupName" placeholder="Your full name">
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Username</label>
+                    <div class="input-wrap">
+                        <span class="input-icon">🎮</span>
+                        <input type="text" id="signupUser" placeholder="3–20 chars, letters/numbers/_">
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Email Address</label>
+                    <div class="input-wrap">
+                        <span class="input-icon">📧</span>
+                        <input type="email" id="signupEmail" placeholder="your@email.com">
+                    </div>
+                </div>
+
+                <span class="color-pick-label">Choose Your Player Color</span>
+                <div class="color-pick-row">
+                    <input type="radio" name="playerColor" id="colorRed" value="red" checked>
+                    <label for="colorRed" style="background:#e63946;">🔴</label>
+                    <input type="radio" name="playerColor" id="colorGreen" value="green">
+                    <label for="colorGreen" style="background:#2dc653;">🟢</label>
+                    <input type="radio" name="playerColor" id="colorYellow" value="yellow">
+                    <label for="colorYellow" style="background:#f4a716;">🟡</label>
+                    <input type="radio" name="playerColor" id="colorBlue" value="blue">
+                    <label for="colorBlue" style="background:#3a86ff;">🔵</label>
+                </div>
+
+                <div class="field">
+                    <label>Password</label>
+                    <div class="input-wrap">
+                        <span class="input-icon">🔒</span>
+                        <input type="password" id="signupPass" placeholder="Create a strong password">
+                        <button class="eye-btn" onclick="togglePass('signupPass', this)">👁</button>
+                    </div>
+                    <div class="strength-wrap">
+                        <div class="strength-track"><div class="strength-bar" id="strengthBar"></div></div>
+                        <div class="strength-label" id="strengthLabel"></div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Confirm Password</label>
+                    <div class="input-wrap">
+                        <span class="input-icon">✅</span>
+                        <input type="password" id="signupConfirm" placeholder="Repeat your password">
+                    </div>
+                </div>
+
+                <div class="check-row">
+                    <div class="check-box" id="checkBox" onclick="toggleAgree()"></div>
+                    <label onclick="toggleAgree()">I agree to the <a href="#">Terms</a> & <a href="#">Privacy Policy</a></label>
+                </div>
+
+                <button class="btn-submit btn-signup" onclick="handleSignup(this)">
+                    <span class="btn-text">Create Account 🎲</span>
+                    <div class="spinner"></div>
+                </button>
+
+                <div class="divider">or continue with</div>
+                <div class="social-row">
+                    <button class="btn-social">🌐 Google</button>
+                    <button class="btn-social">🐙 GitHub</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ✅ All logic lives in auth.js -->
+<script src="assets/js/auth.js?version=<?=time()?>"></script>
+
+</body>
+</html>
